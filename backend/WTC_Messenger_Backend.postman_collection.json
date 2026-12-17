@@ -1,0 +1,502 @@
+{
+	"info": {
+		"_postman_id": "8c474d2b-586b-4e1b-8ca0-349f993d0c4d",
+		"name": "WTC Messenger - Backend APIs",
+		"description": "Coleção de requisições HTTP REST do ecossistema WTC Messenger (Sprint 2) para testes rápidos de integração e CRUD.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"item": [
+		{
+			"name": "Autenticação",
+			"item": [
+				{
+					"name": "Login - Operador CRM (ADMIN_CRM)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"admin@wtc.com\",\n    \"password\": \"1234\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/auth/login",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Autentica o Operador CRM e retorna o Token JWT real que deve ser usado no Header Authorization de todas as rotas privadas."
+					}
+				},
+				{
+					"name": "Login - Cliente (CLIENTE)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"email\": \"cliente@wtc.com\",\n    \"password\": \"1234\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/auth/login",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"auth",
+								"login"
+							]
+						},
+						"description": "Autentica o Cliente e retorna o Token JWT real com as claims correspondentes de CLIENTE."
+					}
+				}
+			]
+		},
+		{
+			"name": "CRM Clientes",
+			"item": [
+				{
+					"name": "Listar Todos os Clientes",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}",
+								"description": "Substitua {{jwt_token}} pelo token retornado na rota de login."
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/api/customers",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"customers"
+							]
+						},
+						"description": "Retorna todos os clientes cadastrados no MongoDB CRM."
+					}
+				},
+				{
+					"name": "Filtrar Clientes (Filtro Dinâmico)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/api/customers?name=Teste&status=ATIVO&tag=VIP",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"customers"
+							],
+							"query": [
+								{
+									"key": "name",
+									"value": "Teste"
+								},
+								{
+									"key": "status",
+									"value": "ATIVO"
+								},
+								{
+									"key": "tag",
+									"value": "VIP"
+								}
+							]
+						},
+						"description": "Busca clientes filtrando dinamicamente por nome, status ou tag cadastrada."
+					}
+				},
+				{
+					"name": "Obter Perfil 360° do Cliente",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/api/customers/6a0a4e89f4f150f867596c27",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"customers",
+								"6a0a4e89f4f150f867596c27"
+							]
+						},
+						"description": "Carrega a visão Perfil 360° consolidada com logs, anotações, tarefas, score e últimas mensagens."
+					}
+				},
+				{
+					"name": "Adicionar Anotação Rápida (PATCH)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"note\": \"Cliente está interessado no upgrade premium. Retornar amanhã.\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/customers/6a0a4e89f4f150f867596c27/notes",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"customers",
+								"6a0a4e89f4f150f867596c27",
+								"notes"
+							]
+						},
+						"description": "Adiciona uma nota ao perfil do cliente. Dispara gravação automática de auditoria (Governança)."
+					}
+				},
+				{
+					"name": "Cadastrar Novo Cliente",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"name\": \"Maria Silva\",\n    \"email\": \"maria@example.com\",\n    \"status\": \"ATIVO\",\n    \"score\": 90,\n    \"tags\": [\"VIP\", \"CRM\", \"Novos\"],\n    \"segmentId\": \"premium\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/customers",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"customers"
+							]
+						},
+						"description": "Registra um novo perfil de cliente no banco de dados MongoDB CRM."
+					}
+				},
+				{
+					"name": "Excluir Cliente (DELETE)",
+					"request": {
+						"method": "DELETE",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/api/customers/ID_DO_CLIENTE_AQUI",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"customers",
+								"ID_DO_CLIENTE_AQUI"
+							]
+						},
+						"description": "Remove fisicamente o cliente do MongoDB. Esta ação é auditada e gravada em logs para Governança."
+					}
+				}
+			]
+		},
+		{
+			"name": "Mensageria & Chats",
+			"item": [
+				{
+					"name": "Enviar Mensagem Chat 1:1",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Suporte WTC\",\n    \"body\": \"Olá, como posso te ajudar hoje?\",\n    \"senderId\": \"operador_app\",\n    \"recipientId\": \"6a0a4e89f4f150f867596c27\",\n    \"url\": \"\",\n    \"isGroup\": false\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/messages",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"messages"
+							]
+						},
+						"description": "Envia mensagem 1:1 e notifica reativamente o aplicativo Android em tempo real via canal de WebSocket."
+					}
+				},
+				{
+					"name": "Carregar Inbox/Timeline do Cliente",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/api/messages/inbox/6a0a4e89f4f150f867596c27",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"messages",
+								"inbox",
+								"6a0a4e89f4f150f867596c27"
+							]
+						},
+						"description": "Retorna o histórico de mensagens ordenado cronologicamente de um cliente."
+					}
+				},
+				{
+					"name": "Atualizar Status de Mensagem (Lido/Entregue)",
+					"request": {
+						"method": "PATCH",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/api/messages/ID_DA_MENSAGEM_AQUI/status?status=lido",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"messages",
+								"ID_DA_MENSAGEM_AQUI",
+								"status"
+							],
+							"query": [
+								{
+									"key": "status",
+									"value": "lido"
+								}
+							]
+						},
+						"description": "Atualiza o status de leitura da mensagem e avisa os aparelhos logados via WebSocket."
+					}
+				}
+			]
+		},
+		{
+			"name": "Campanhas Express",
+			"item": [
+				{
+					"name": "Cadastrar/Disparar Nova Campanha (REST)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Campanha Exclusiva VIP WTC\",\n    \"body\": \"Parabéns! Você ganhou 30% de desconto na assinatura anual do WTC. Clique no deeplink para ativar!\",\n    \"segmentId\": \"ATIVO\",\n    \"senderId\": \"operador_app\",\n    \"imageUrl\": \"https://images.unsplash.com/photo-1542751371-adc38448a05e\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/segments/campaigns",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"segments",
+								"campaigns"
+							]
+						},
+						"description": "Dispara nova campanha gravando o rastro no banco NoSQL. Suporta deeplinks e banners."
+					}
+				},
+				{
+					"name": "Listar Campanhas do Segmento (Filtro por Cliente)",
+					"request": {
+						"method": "GET",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}"
+							}
+						],
+						"url": {
+							"raw": "http://localhost:8080/api/segments/campaigns?customerId=6a0a4e89f4f150f867596c27",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"segments",
+								"campaigns"
+							],
+							"query": [
+								{
+									"key": "customerId",
+									"value": "6a0a4e89f4f150f867596c27"
+								}
+							]
+						},
+						"description": "Retorna campanhas ativas. Se o customerId for enviado, o backend filtra e só retorna campanhas do segmento dele ou destinadas a TODOS."
+					}
+				},
+				{
+					"name": "Enviar Campanha como Mensagens Reais",
+					"request": {
+						"method": "POST",
+						"header": [
+							{
+								"key": "Authorization",
+								"value": "Bearer {{jwt_token}}"
+							},
+							{
+								"key": "Content-Type",
+								"value": "application/json"
+							}
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n    \"title\": \"Super Promoção de Outono\",\n    \"body\": \"Aproveite taxas reduzidas no WTC.\",\n    \"segmentId\": \"ATIVO\",\n    \"senderId\": \"operador_app\"\n}"
+						},
+						"url": {
+							"raw": "http://localhost:8080/api/messages/campaign",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"messages",
+								"campaign"
+							]
+						},
+						"description": "Clona e envia em lote a campanha como se fossem mensagens individuais de chat para todos no segmento, com envio via WebSocket."
+					}
+				}
+			]
+		},
+		{
+			"name": "Simulação e Testes (Mocks)",
+			"item": [
+				{
+					"name": "Simular Resposta do Cliente (WebSocket Push)",
+					"request": {
+						"method": "POST",
+						"header": [],
+						"url": {
+							"raw": "http://localhost:8080/api/test/mock-client?clientId=6a0a4e89f4f150f867596c27&text=Oi! Acabei de ver o desconto e adorei! Como faço para assinar?",
+							"protocol": "http",
+							"host": [
+								"localhost"
+							],
+							"port": "8080",
+							"path": [
+								"api",
+								"test",
+								"mock-client"
+							],
+							"query": [
+								{
+									"key": "clientId",
+									"value": "6a0a4e89f4f150f867596c27"
+								},
+								{
+									"key": "text",
+									"value": "Oi! Acabei de ver o desconto e adorei! Como faço para assinar?"
+								}
+							]
+						},
+						"description": "Simula o envio de uma mensagem pelo cliente final. A mensagem entra no histórico do MongoDB e é disparada via WebSocket para atualizar o app móvel."
+					}
+				}
+			]
+		}
+	]
+}

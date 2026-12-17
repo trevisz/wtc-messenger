@@ -1,0 +1,26 @@
+[
+  {
+    "title": "Boleto já disponível!",
+    "body": "Seu boleto do mês está pronto para pagamento.",
+    "url": "https://example.com/boletos",
+    "imageUrl": "https://i.imgur.com/zgzIVfb.png",
+    "previewUrl": "https://i.imgur.com/KBW5udC.png",
+    "actions": null,
+    "actionUrls": null
+  },
+  {
+    "title": "Campanha Especial",
+    "body": "Participe do nosso evento exclusivo!",
+    "url": "https://wtc.com/evento",
+    "imageUrl": "https://i.imgur.com/gPbisG6.png",
+    "actions": [
+      { "action": "btn1", "title": "Inscrever-se" },
+      { "action": "btn2", "title": "Saiba mais" }
+    ],
+    "actionUrls": {
+      "btn1": "https://wtc.com/evento/inscricao",
+      "btn2": "https://wtc.com/evento/detalhes",
+      "abrir": "https://wtc.com/evento"
+    }
+  }
+]
